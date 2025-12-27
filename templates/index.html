@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Generador de Códigos QR Permanentes</title>
+    <meta
+      name="description"
+      content="Genera códigos QR que nunca caducan. WhatsApp, WiFi, URLs, contactos y más."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+  <body>
+    <!-- Fondo animado -->
+    <div class="bg-animation">
+      <div class="floating-qr"></div>
+      <div class="floating-qr"></div>
+      <div class="floating-qr"></div>
+      <div class="floating-qr"></div>
+      <div class="floating-qr"></div>
+    </div>
+
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="logo">
+          <i class="fas fa-qrcode"></i>
+          <h1>QR Generator</h1>
+        </div>
+        <p class="tagline">
+          Genera códigos QR <span class="highlight">permanentes</span> que nunca
+          caducan
+        </p>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Panel de Tipos de QR -->
+        <section class="qr-types-panel glass-card">
+          <h2><i class="fas fa-layer-group"></i> Tipo de QR</h2>
+          <div class="type-grid">
+            <button class="type-btn active" data-type="url">
+              <i class="fas fa-link"></i>
+              <span>URL</span>
+            </button>
+            <button class="type-btn" data-type="whatsapp">
+              <i class="fab fa-whatsapp"></i>
+              <span>WhatsApp</span>
+            </button>
+            <button class="type-btn" data-type="wifi">
+              <i class="fas fa-wifi"></i>
+              <span>WiFi</span>
+            </button>
+            <button class="type-btn" data-type="text">
+              <i class="fas fa-font"></i>
+              <span>Texto</span>
+            </button>
+            <button class="type-btn" data-type="email">
+              <i class="fas fa-envelope"></i>
+              <span>Email</span>
+            </button>
+            <button class="type-btn" data-type="sms">
+              <i class="fas fa-sms"></i>
+              <span>SMS</span>
+            </button>
+            <button class="type-btn" data-type="vcard">
+              <i class="fas fa-address-card"></i>
+              <span>Contacto</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Contenedor Principal -->
+        <div class="main-grid">
+          <!-- Panel de Configuración -->
+          <section class="config-panel glass-card">
+            <h2><i class="fas fa-cog"></i> Configuración</h2>
+
+            <!-- Formularios dinámicos -->
+            <div id="form-container">
+              <!-- URL Form -->
+              <div class="form-group active" id="form-url">
+                <label for="url-input">
+                  <i class="fas fa-globe"></i> URL del sitio web
+                </label>
+                <input
+                  type="url"
+                  id="url-input"
+                  placeholder="https://ejemplo.com"
+                  class="input-field"
+                />
+              </div>
+
+              <!-- WhatsApp Form -->
+              <div class="form-group" id="form-whatsapp">
+                <label for="wa-phone">
+                  <i class="fab fa-whatsapp"></i> Número de teléfono (con código
+                  de país)
+                </label>
+                <input
+                  type="tel"
+                  id="wa-phone"
+                  placeholder="593983627658"
+                  class="input-field"
+                />
+                <label for="wa-message">
+                  <i class="fas fa-comment"></i> Mensaje predeterminado
+                  (opcional)
+                </label>
+                <textarea
+                  id="wa-message"
+                  placeholder="¡Hola! Me gustaría..."
+                  class="input-field textarea"
+                ></textarea>
+              </div>
+
+              <!-- WiFi Form -->
+              <div class="form-group" id="form-wifi">
+                <label for="wifi-ssid">
+                  <i class="fas fa-wifi"></i> Nombre de la red (SSID)
+                </label>
+                <input
+                  type="text"
+                  id="wifi-ssid"
+                  placeholder="Mi_Red_WiFi"
+                  class="input-field"
+                />
+                <label for="wifi-password">
+                  <i class="fas fa-key"></i> Contraseña
+                </label>
+                <input
+                  type="text"
+                  id="wifi-password"
+                  placeholder="contraseña123"
+                  class="input-field"
+                />
+                <label for="wifi-security">
+                  <i class="fas fa-shield-alt"></i> Tipo de seguridad
+                </label>
+                <select id="wifi-security" class="input-field">
+                  <option value="WPA">WPA/WPA2</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">Sin contraseña</option>
+                </select>
+                <div class="checkbox-group">
+                  <input type="checkbox" id="wifi-hidden" />
+                  <label for="wifi-hidden">Red oculta</label>
+                </div>
+              </div>
+
+              <!-- Text Form -->
+              <div class="form-group" id="form-text">
+                <label for="text-input">
+                  <i class="fas fa-font"></i> Texto a codificar
+                </label>
+                <textarea
+                  id="text-input"
+                  placeholder="Escribe cualquier texto aquí..."
+                  class="input-field textarea"
+                  rows="4"
+                ></textarea>
+              </div>
+
+              <!-- Email Form -->
+              <div class="form-group" id="form-email">
+                <label for="email-address">
+                  <i class="fas fa-at"></i> Dirección de email
+                </label>
+                <input
+                  type="email"
+                  id="email-address"
+                  placeholder="correo@ejemplo.com"
+                  class="input-field"
+                />
+                <label for="email-subject">
+                  <i class="fas fa-heading"></i> Asunto (opcional)
+                </label>
+                <input
+                  type="text"
+                  id="email-subject"
+                  placeholder="Asunto del correo"
+                  class="input-field"
+                />
+                <label for="email-body">
+                  <i class="fas fa-align-left"></i> Cuerpo del mensaje
+                  (opcional)
+                </label>
+                <textarea
+                  id="email-body"
+                  placeholder="Contenido del correo..."
+                  class="input-field textarea"
+                ></textarea>
+              </div>
+
+              <!-- SMS Form -->
+              <div class="form-group" id="form-sms">
+                <label for="sms-phone">
+                  <i class="fas fa-phone"></i> Número de teléfono
+                </label>
+                <input
+                  type="tel"
+                  id="sms-phone"
+                  placeholder="593983627658"
+                  class="input-field"
+                />
+                <label for="sms-message">
+                  <i class="fas fa-sms"></i> Mensaje (opcional)
+                </label>
+                <textarea
+                  id="sms-message"
+                  placeholder="Tu mensaje SMS..."
+                  class="input-field textarea"
+                ></textarea>
+              </div>
+
+              <!-- vCard Form -->
+              <div class="form-group" id="form-vcard">
+                <label for="vcard-name">
+                  <i class="fas fa-user"></i> Nombre completo *
+                </label>
+                <input
+                  type="text"
+                  id="vcard-name"
+                  placeholder="Juan Pérez"
+                  class="input-field"
+                />
+                <label for="vcard-phone">
+                  <i class="fas fa-phone"></i> Teléfono
+                </label>
+                <input
+                  type="tel"
+                  id="vcard-phone"
+                  placeholder="+593 98 362 7658"
+                  class="input-field"
+                />
+                <label for="vcard-email">
+                  <i class="fas fa-envelope"></i> Email
+                </label>
+                <input
+                  type="email"
+                  id="vcard-email"
+                  placeholder="correo@ejemplo.com"
+                  class="input-field"
+                />
+                <label for="vcard-company">
+                  <i class="fas fa-building"></i> Empresa
+                </label>
+                <input
+                  type="text"
+                  id="vcard-company"
+                  placeholder="Mi Empresa S.A."
+                  class="input-field"
+                />
+                <label for="vcard-title">
+                  <i class="fas fa-briefcase"></i> Cargo
+                </label>
+                <input
+                  type="text"
+                  id="vcard-title"
+                  placeholder="Gerente General"
+                  class="input-field"
+                />
+                <label for="vcard-website">
+                  <i class="fas fa-globe"></i> Sitio web
+                </label>
+                <input
+                  type="url"
+                  id="vcard-website"
+                  placeholder="https://miempresa.com"
+                  class="input-field"
+                />
+              </div>
+            </div>
+
+            <!-- Opciones de Estilo -->
+            <div class="style-options">
+              <h3><i class="fas fa-palette"></i> Personalización</h3>
+              <div class="color-pickers">
+                <div class="color-group">
+                  <label for="fill-color">Color QR</label>
+                  <input
+                    type="color"
+                    id="fill-color"
+                    value="#000000"
+                    class="color-input"
+                  />
+                </div>
+                <div class="color-group">
+                  <label for="back-color">Fondo</label>
+                  <input
+                    type="color"
+                    id="back-color"
+                    value="#FFFFFF"
+                    class="color-input"
+                  />
+                </div>
+              </div>
+              <div class="size-options">
+                <label for="box-size">
+                  <i class="fas fa-expand"></i> Tamaño del módulo:
+                  <span id="size-value">10</span>px
+                </label>
+                <input
+                  type="range"
+                  id="box-size"
+                  min="5"
+                  max="20"
+                  value="10"
+                  class="range-input"
+                />
+              </div>
+              <div class="error-correction">
+                <label
+                  ><i class="fas fa-shield-alt"></i> Corrección de
+                  errores</label
+                >
+                <div class="radio-group">
+                  <label class="radio-label">
+                    <input type="radio" name="error-correction" value="L" />
+                    <span>L (7%)</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="error-correction" value="M" />
+                    <span>M (15%)</span>
+                  </label>
+                  <label class="radio-label">
+                    <input type="radio" name="error-correction" value="Q" />
+                    <span>Q (25%)</span>
+                  </label>
+                  <label class="radio-label">
+                    <input
+                      type="radio"
+                      name="error-correction"
+                      value="H"
+                      checked
+                    />
+                    <span>H (30%)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botón Generar -->
+            <button id="generate-btn" class="generate-btn">
+              <i class="fas fa-magic"></i>
+              Generar QR
+            </button>
+          </section>
+
+          <!-- Panel de Vista Previa -->
+          <section class="preview-panel glass-card">
+            <h2><i class="fas fa-eye"></i> Vista Previa</h2>
+            <div class="qr-preview" id="qr-preview">
+              <div class="placeholder">
+                <i class="fas fa-qrcode"></i>
+                <p>Tu código QR aparecerá aquí</p>
+              </div>
+            </div>
+            <div class="qr-info" id="qr-info" style="display: none">
+              <div class="badge permanent">
+                <i class="fas fa-infinity"></i>
+                QR Permanente - No Caduca
+              </div>
+              <p class="encoded-content" id="encoded-content"></p>
+            </div>
+            <div
+              class="action-buttons"
+              id="action-buttons"
+              style="display: none"
+            >
+              <button id="download-png-btn" class="action-btn download">
+                <i class="fas fa-image"></i>
+                PNG (Alta Res)
+              </button>
+              <button id="download-svg-btn" class="action-btn svg-btn">
+                <i class="fas fa-vector-square"></i>
+                SVG (Vectorial)
+              </button>
+              <button id="save-btn" class="action-btn save">
+                <i class="fas fa-save"></i>
+                Guardar Ambos
+              </button>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <p>
+          <i class="fas fa-code"></i> Generador de QR Permanentes
+          <span class="separator">|</span>
+          <i class="fas fa-infinity"></i> Los códigos generados nunca caducan
+        </p>
+      </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <script src="/static/js/app.js"></script>
+  </body>
+</html>
