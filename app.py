@@ -5,7 +5,7 @@ Descripción: API Flask para generar códigos QR que no caducan
 Formatos soportados: PNG (alta resolución) y SVG (vectorial)
 """
 
-from flask import Flask, request, send_file, jsonify, render_template
+from flask import Flask, request, send_file, jsonify, render_template, make_response
 from flask_cors import CORS
 import qrcode
 from qrcode.constants import ERROR_CORRECT_L, ERROR_CORRECT_M, ERROR_CORRECT_Q, ERROR_CORRECT_H
@@ -367,11 +367,50 @@ def save_qr():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/direct-download', methods=['POST'])
+def direct_download_api():
+    """
+    Descarga directa: recibe datos por formulario y devuelve el archivo.
+    Este metodo es compatible con TODOS los navegadores porque
+    usa un form submit nativo, no JavaScript blobs.
+    """
+    try:
+        format_type = request.form.get('format', 'png')
+        qr_type = request.form.get('type', 'url')
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+        filename = f'QR_{qr_type}_{timestamp}.{format_type}'
+
+        if format_type == 'png':
+            img_data = request.form.get('image', '')
+            if 'base64,' in img_data:
+                img_data = img_data.split('base64,')[1]
+            file_bytes = base64.b64decode(img_data)
+            content_type = 'image/png'
+        elif format_type == 'svg':
+            svg_data = request.form.get('svg', '')
+            if 'base64,' in svg_data:
+                svg_data = svg_data.split('base64,')[1]
+            file_bytes = base64.b64decode(svg_data)
+            content_type = 'image/svg+xml'
+        else:
+            return 'Formato no soportado', 400
+
+        response = make_response(file_bytes)
+        response.headers['Content-Type'] = content_type
+        response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
+        response.headers['Content-Length'] = len(file_bytes)
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        return response
+
+    except Exception as e:
+        return f'Error: {str(e)}', 500
+
+
 if __name__ == '__main__':
     print("=" * 50)
-    print("🔲 SISTEMA GENERADOR DE CÓDIGOS QR PERMANENTES 🔲")
+    print(" SISTEMA GENERADOR DE CODIGOS QR PERMANENTES ")
     print("=" * 50)
-    print("Los códigos QR generados NO CADUCAN")
+    print("Los codigos QR generados NO CADUCAN")
     print("Servidor iniciado en: http://localhost:5000")
     print("=" * 50)
     app.run(debug=True, port=5000)

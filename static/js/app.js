@@ -7,6 +7,9 @@ let currentType = 'url';
 let currentQRImage = null;
 let currentQRSvg = null;
 
+// Configuración de la API
+const API_BASE_URL = window.location.port === '5500' ? 'http://localhost:5000' : '';
+
 const typeBtns = document.querySelectorAll('.type-btn');
 const formGroups = document.querySelectorAll('.form-group');
 const generateBtn = document.getElementById('generate-btn');
@@ -109,7 +112,7 @@ async function generateQR() {
     generateBtn.innerHTML = '<i class="fas fa-spinner"></i> Generando...';
 
     try {
-        const response = await fetch('/api/generate', {
+        const response = await fetch(`${API_BASE_URL}/api/generate`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -136,69 +139,43 @@ async function generateQR() {
     }
 }
 
-async function downloadQR(format) {
+function downloadQR(format) {
     if (!currentQRImage || !currentQRSvg) {
         showToast('Primero genera un código QR', 'error');
         return;
     }
 
     try {
-        showToast(`Preparando ${format.toUpperCase()}...`, 'info');
-        
-        // Obtener datos del QR actual
-        const imageData = format === 'png' ? currentQRImage : currentQRSvg;
-        const timestamp = new Date().toISOString().slice(0,19).replace(/[-:T]/g, '').slice(0,14);
-        const filename = `QR_${currentType}_${timestamp}.${format}`;
-        
-        // Convertir base64 a blob con tipo MIME correcto
-        const base64Data = imageData.split(',')[1];
-        const byteCharacters = atob(base64Data);
-        const byteNumbers = new Array(byteCharacters.length);
-        for (let i = 0; i < byteCharacters.length; i++) {
-            byteNumbers[i] = byteCharacters.charCodeAt(i);
+        // Crear formulario oculto para descargar directamente del servidor
+        // Este método funciona en TODOS los navegadores sin excepción
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `${API_BASE_URL}/api/direct-download`;
+        form.style.display = 'none';
+
+        // Agregar campos al formulario
+        const fields = {
+            format: format,
+            type: currentType,
+            image: currentQRImage,
+            svg: currentQRSvg
+        };
+
+        for (const [key, value] of Object.entries(fields)) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = value || '';
+            form.appendChild(input);
         }
-        const byteArray = new Uint8Array(byteNumbers);
-        
-        // Tipo MIME explícito
-        const mimeType = format === 'png' ? 'image/png' : 'image/svg+xml';
-        const blob = new Blob([byteArray], { type: mimeType });
-        
-        // Crear File object con nombre explícito (más compatible que Blob)
-        const file = new File([blob], filename, { type: mimeType });
-        
-        // Crear URL del objeto
-        const url = URL.createObjectURL(file);
-        
-        // Crear enlace de descarga
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.setAttribute('download', filename);  // Doble seguridad
-        link.type = mimeType;
-        link.style.cssText = 'display:none;position:absolute;left:-9999px;';
-        
-        document.body.appendChild(link);
-        link.click();
-        
-        // Limpiar después de un momento
-        setTimeout(() => {
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        }, 500);
-        
-        // Guardar copia en servidor también
-        fetch(`/api/prepare-download/${format}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                image: currentQRImage,
-                svg: currentQRSvg,
-                filename: `QR_${currentType}`
-            })
-        });
-        
-        showToast(`✅ ${filename}`, 'success');
-        
+
+        // Enviar formulario - el servidor responde con el archivo
+        document.body.appendChild(form);
+        form.submit();
+        document.body.removeChild(form);
+
+        showToast(`Descargando QR en formato ${format.toUpperCase()}...`, 'success');
+
     } catch (error) {
         console.error('Error en descarga:', error);
         showToast('Error al descargar el archivo', 'error');
@@ -208,7 +185,7 @@ async function downloadQR(format) {
 async function saveQR() {
     if (!currentQRImage || !currentQRSvg) return;
     try {
-        const response = await fetch('/api/save', {
+        const response = await fetch(`${API_BASE_URL}/api/save`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
